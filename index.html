@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>聖誕堆杯挑戰</title>
+<style>
+  :root{font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:#203b30;background:#f2f0e5;font-synthesis:none;--green:#164b39;--red:#bc3a36;--cream:#fbf5e6}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50% 15%,#fffdf5 0%,#f1eee1 60%,#e8e8d7 100%)}
+  button,select,input{font:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid #b58129;outline-offset:4px}
+  .page{max-width:1050px;margin:0 auto;padding:clamp(16px,3vw,34px);display:flex;flex-direction:column;gap:22px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .heading{display:flex;gap:14px;align-items:center}
+  .tree{flex:none;font-size:clamp(31px,4vw,46px);line-height:1}
+  h1{font-size:clamp(23px,4vw,38px);letter-spacing:.025em;margin:0;line-height:1.17;color:var(--green)}
+  .subtitle{font-size:clamp(12px,1.8vw,15px);margin:7px 0 0;color:#5e7164}
+  .small-btn{border:1px solid #c6d1c2;border-radius:12px;padding:11px 16px;background:#ffffffa8;color:var(--green);font-weight:700;white-space:nowrap}
+  .small-btn:hover{background:white}
+  .board{overflow:hidden;border:1px solid #dacdb4;border-radius:26px;box-shadow:0 12px 36px #3d342512;background:#f8f2e4}
+  .board-head{min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--green);color:#fffdf1;padding:14px clamp(16px,3vw,32px)}
+  .round{font-size:clamp(16px,2.5vw,23px);font-weight:800}
+  .count{font-size:clamp(13px,2vw,16px);font-weight:650;white-space:nowrap}
+  .arena{position:relative;display:grid;place-items:center;padding:16px 16px 12px;min-height:240px;background:radial-gradient(ellipse at 50% 35%,#fffaf0,#f4e8d2)}
+  .arena:before,.arena:after{content:"✦";position:absolute;font-size:clamp(15px,2.5vw,30px);color:#bfa76d;opacity:.65;top:14%;pointer-events:none}
+  .arena:before{left:7%}.arena:after{right:7%;top:53%;font-size:clamp(10px,1.8vw,20px)}
+  .stack{position:relative;isolation:isolate;width:min(100%,860px);height:clamp(240px,51vh,465px)}
+  .ground{position:absolute;left:5%;right:5%;height:1px;bottom:5%;background:#c7b79b;box-shadow:0 5px 12px #6c4b2729}
+  .cup{position:absolute;transform:translateX(-50%);filter:drop-shadow(1px 1px 1px #3c2a2035)}
+  .cup-body{position:absolute;inset:0;clip-path:polygon(12% 1%,88% 1%,100% 96%,97% 100%,3% 100%,0 96%);background:linear-gradient(90deg,#0004,#fff5 25%,#ffffff09 55%,#0003),var(--cup-color)}
+  .cup.up .cup-body{clip-path:polygon(0 4%,100% 4%,88% 99%,12% 99%)}
+  .cup-rim,.cup-base{position:absolute;left:0;width:100%;height:9%;border-radius:50%;background:linear-gradient(90deg,#0002,#fff5,#0002),var(--cup-color)}
+  .cup-rim{bottom:0;height:6.5%;box-shadow:inset 0 1px 0 #ffffff96,inset 0 -2px 2px #0004}
+  .cup-base{top:0;left:12%;width:76%;height:7%;box-shadow:inset 0 1px 0 #ffffff95,inset 0 -1px 2px #0003}
+  .cup.up .cup-rim{top:0;bottom:auto;height:12%;background:var(--cup-color);box-shadow:inset 0 0 0 max(1px,.08em) #ffffff52}
+  .cup.up .cup-rim:after{content:"";position:absolute;inset:20% 6%;border-radius:50%;background:linear-gradient(#0007,#0002),var(--cup-color);box-shadow:inset 0 1px 2px #0006}
+  .cup.up .cup-base{top:auto;bottom:0;height:5%}
+  .cup-shine{position:absolute;left:21%;top:15%;width:10%;height:70%;transform:skewX(-5deg);border-radius:50%;background:linear-gradient(90deg,transparent,#ffffff42,transparent)}
+  .cup.up .cup-shine{transform:skewX(5deg)}
+  .orientation-key{display:flex;justify-content:center;align-items:center;gap:22px;color:#6b6958;font-size:13px;padding:0 12px 12px;background:#f4e8d2}
+  .orientation-key span{display:inline-flex;align-items:center;gap:6px}
+  .mini-cup{width:17px;height:17px;background:#c4a86d;clip-path:polygon(12% 0,88% 0,100% 100%,0 100%);display:inline-block;border-bottom:2px solid #8f774b}
+  .mini-cup.up{transform:rotate(180deg)}
+  .arena .sparkle{position:absolute;left:12%;bottom:12%;font-size:20px;color:#c8a773;pointer-events:none}
+  .controls{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px}
+  .next{border:0;border-radius:15px;box-shadow:0 5px 0 #922c29;background:var(--red);color:#fff;min-width:min(280px,100%);padding:16px 34px;font-weight:800;font-size:clamp(18px,3vw,23px);letter-spacing:.06em}
+  .next:hover{background:#ac342f}
+  .next:active{box-shadow:0 2px 0 #922c29;transform:translateY(3px)}
+  .helper{text-align:center;margin:0;color:#637064;font-size:13px}
+  details{border-top:1px solid #cbd1bf;padding:12px 4px 0;color:#526759}
+  summary{font-size:14px;font-weight:750;cursor:pointer;max-width:max-content}
+  .settings{display:flex;align-items:flex-end;flex-wrap:wrap;gap:18px;padding:16px 0 4px}
+  .settings label{display:flex;gap:6px;flex-direction:column;font-size:13px;font-weight:650}
+  .settings select{border:1px solid #bfcabb;border-radius:9px;background:#fffdf6;color:var(--green);height:44px;padding:0 10px}
+  .colors{display:flex;gap:10px;flex-wrap:wrap}
+  .colors input{height:44px;width:48px;padding:4px;border:1px solid #bfcabb;border-radius:8px;background:#fffdf6;cursor:pointer}
+  .setting-note{margin:0;color:#667368;font-size:13px}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+  @media(max-width:600px){.page{gap:16px}.small-btn{padding:10px 12px}.arena{padding:14px 10px;min-height:0}.stack{height:clamp(220px,70vw,340px)}.board{border-radius:18px}.tree{font-size:31px}.heading{gap:8px}.subtitle{font-size:12px}.next{width:100%}.controls{gap:8px}}
+  @media(max-height:550px) and (min-width:601px){.page{padding:10px;gap:12px}.subtitle{display:none}.arena{padding:3px;min-height:0}.stack{width:min(100%,680px);height:clamp(130px,46vh,260px)}.board-head{min-height:40px;padding:8px 16px}.helper{display:none}.next{padding:9px 20px}.tree{font-size:28px}h1{font-size:24px}}
+  @media(prefers-reduced-motion:no-preference){.cup{animation:appear .2s ease-out}@keyframes appear{from{opacity:.3}to{opacity:1}}}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="top">
+    <div class="heading"><span class="tree" aria-hidden="true">🎄</span><div><h1>聖誕堆杯挑戰</h1><p class="subtitle">兩組比賽 · 每組 10 個杯子，5 色各 2 個</p></div></div>
+    <button type="button" id="fullscreen" class="small-btn">全螢幕</button>
+  </header>
+  <section class="board" aria-label="目前題目">
+    <header class="board-head"><span id="round" class="round">第 1 題</span><span id="count" class="count"></span></header>
+    <div class="arena">
+      <span class="sparkle" aria-hidden="true">✧</span>
+      <div class="stack" id="stack" role="img" aria-label="堆杯題目"><div class="ground" aria-hidden="true"></div></div>
+    </div>
+    <div class="orientation-key"><span><i class="mini-cup up" aria-hidden="true"></i>杯口朝上</span><span><i class="mini-cup" aria-hidden="true"></i>杯口朝下</span></div>
+  </section>
+  <div class="controls"><button id="next" type="button" class="next">下一題　↻</button></div>
+  <p class="helper">兩組依照畫面上的杯子顏色、位置與杯口方向，完成一模一樣的造型。</p>
+  <div class="sr-only" id="announcement" aria-live="polite"></div>
+  <details>
+    <summary>出題設定</summary>
+    <div class="settings">
+      <label>每題杯子數量<select id="quantity"><option value="random">隨機 1–10 個</option><optgroup label="指定數量" id="quantity-options"></optgroup></select></label>
+      <label>堆疊方式<select id="pattern"><option value="random">隨機所有造型</option><option value="line">橫排</option><option value="towers">直排／多座高塔</option><option value="steps">階梯形</option><option value="bridge">橋形</option><option value="mixed">自由混合</option><option value="pyramid">金字塔形</option></select></label>
+      <div class="colors" id="colors" aria-label="調整五種杯子顏色"></div>
+      <button type="button" class="small-btn" id="resetColors">恢復預設顏色</button>
+    </div>
+    <p class="setting-note">可調整畫面上的五種顏色，與實體杯子一致。每色最多出現 2 個。小於 3 個杯子時，橋形、階梯和金字塔將自動改成可行的排列。</p>
+  </details>
+</main>
+<script>
+"use strict";
+const defaults=["#d94443","#289b59","#3796d3","#f1c842","#9660c5"];
+const colors=defaults.slice();
+let round=0,current=null,previous="";
+const byId=id=>document.getElementById(id);
+const randInt=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){const j=randInt(0,i);[a[i],a[j]]=[a[j],a[i]]}
+  return a;
+}
+// Layout coordinates use half-cup horizontal steps and whole-cup levels.
+const pick=a=>a[randInt(0,a.length-1)];
+const orientation=()=>Math.random()<.5?"up":"down";
+const opposite=dir=>dir==="up"?"down":"up";
+const patternNames={line:"橫排",towers:"直排／高塔",steps:"階梯形",bridge:"橋形",mixed:"自由混合",pyramid:"金字塔形"};
+function availablePatterns(n){
+  return n<2?["line"]:n<3?["line","towers"]:["line","towers","steps","bridge","mixed","pyramid"];
+}
+function makeLayout(n,kind){
+  const cups=[];
+  const add=(x,r,dir=orientation())=>cups.push({x,r,dir});
+  const get=(x,r)=>cups.find(c=>c.x===x&&c.r===r);
+  const clear=(x,r)=>cups.every(c=>c.r!==r||Math.abs(c.x-x)>=2);
+  function tower(x,height){
+    let dir=orientation();
+    for(let r=0;r<height;r++){add(x,r,dir);dir=opposite(dir)}
+  }
+  function grow(){
+    const eligible=[];
+    const xs=cups.map(c=>c.x),left=Math.min(...xs),right=Math.max(...xs);
+    for(const pos of [left-2,left-3,right+2,right+3])eligible.push({x:pos,r:0,dir:orientation()});
+    for(let r=1;r<4;r++)for(let x=left;x<=right;x++){
+      if(!clear(x,r))continue;
+      const below=get(x,r-1),a=get(x-1,r-1),b=get(x+1,r-1);
+      if(below)eligible.push({x,r,dir:opposite(below.dir)});
+      else if(a&&b)eligible.push({x,r,dir:orientation()});
+    }
+    // Favor stacking without removing the chance of an additional ground cup.
+    const above=eligible.filter(c=>c.r>0);
+    const chosen=above.length&&Math.random()<.72?pick(above):pick(eligible);
+    add(chosen.x,chosen.r,chosen.dir);
+  }
+  if(kind==="line"){
+    let x=0;
+    for(let i=0;i<n;i++){add(x,0);x+=Math.random()<.16?3:2}
+  }else if(kind==="towers"){
+    const b=randInt(Math.ceil(n/4),Math.min(5,Math.max(1,n-1)));
+    const heights=Array(b).fill(1);
+    for(let i=b;i<n;i++){const j=pick(heights.map((h,j)=>h<4?j:-1).filter(j=>j>=0));heights[j]++}
+    let x=0;
+    for(const height of heights){tower(x,height);x+=Math.random()<.45?3:2}
+  }else if(kind==="steps"){
+    const staircase={3:[1,2],4:[1,3],5:[2,3],6:[1,2,3],7:[1,2,4],8:[1,3,4],9:[2,3,4],10:[1,2,3,4]};
+    let heights=staircase[n].slice();
+    if(Math.random()<.5)heights.reverse();
+    const gap=Math.random()<.25?3:2;
+    heights.forEach((h,i)=>tower(i*gap,h));
+  }else if(kind==="bridge"){
+    add(0,0);add(2,0);add(1,1);
+    while(cups.length<n)grow();
+  }else if(kind==="pyramid"){
+    const bases=[2,3,4].filter(b=>b<n&&b*(b+1)/2>=n);
+    const b=pick(bases);
+    for(let j=0;j<b;j++)add(j*2,0);
+    while(cups.length<n){
+      const eligible=[];
+      for(let r=1;r<b;r++)for(let j=0;j<b-r;j++){
+        const x=j*2+r;
+        if(clear(x,r)&&get(x-1,r-1)&&get(x+1,r-1))eligible.push({x,r});
+      }
+      const c=pick(eligible);add(c.x,c.r);
+    }
+  }else{
+    const base=Math.min(n-1,randInt(1,Math.min(4,n-1)));
+    for(let j=0;j<base;j++)add(j*2,0);
+    while(cups.length<n)grow();
+  }
+  // Only a mixed-direction challenge is generated when more than one cup is used.
+  // If every cup has the same orientation, no alternating single-cup support exists.
+  // Changing one direction is therefore safe: its supports are either the ground or a bridge.
+  if(n>1&&cups.every(c=>c.dir===cups[0].dir)){
+    const c=pick(cups);c.dir=opposite(c.dir);
+  }
+  const left=Math.min(...cups.map(c=>c.x));
+  cups.forEach(c=>{c.x-=left});
+  return cups.sort((a,b)=>a.r-b.r||a.x-b.x);
+}
+function makeChallenge(n,requested="random",avoidKind=""){
+  const possible=availablePatterns(n);
+  const alternate=possible.filter(k=>k!==avoidKind);
+  const kind=possible.includes(requested)?requested:pick(alternate.length?alternate:possible);
+  const available=shuffle([0,0,1,1,2,2,3,3,4,4]);
+  const cups=makeLayout(n,kind).map((c,i)=>({...c,color:available[i]}));
+  return {kind,cups};
+}
+function positionCups(){
+  if(!current)return;
+  const stack=byId("stack"),w=stack.clientWidth,h=stack.clientHeight;
+  if(!w||!h)return;
+  const xs=current.cups.map(c=>c.x),min=Math.min(...xs),max=Math.max(...xs);
+  const levels=Math.max(...current.cups.map(c=>c.r))+1;
+  const step=.51,ratio=.95;
+  const cupW=Math.min(132,w*.89/(1+(max-min)*step),h*.86/(levels*ratio));
+  const cupH=cupW*ratio,center=(min+max)/2;
+  stack.querySelectorAll(".cup").forEach((node,i)=>{
+    const {x,r}=current.cups[i];
+    node.style.width=cupW+"px";
+    node.style.height=cupH+"px";
+    node.style.left=(w/2+(x-center)*step*cupW)+"px";
+    node.style.bottom=(h*.05+r*cupH)+"px";
+  });
+}
+function render(){
+  const stack=byId("stack");
+  stack.querySelectorAll(".cup").forEach(c=>c.remove());
+  current.cups.forEach(({x,r,color,dir})=>{
+    const cup=document.createElement("div");
+    cup.className="cup "+dir;
+    cup.dataset.color=String(color);
+    cup.dataset.row=String(r);
+    cup.dataset.position=String(x);
+    cup.dataset.orientation=dir;
+    cup.style.setProperty("--cup-color",colors[color]);
+    cup.setAttribute("aria-hidden","true");
+    cup.innerHTML='<div class="cup-body"><div class="cup-shine"></div></div><div class="cup-base"></div><div class="cup-rim"></div>';
+    stack.appendChild(cup);
+  });
+  positionCups();
+  const layers=[];
+  const top=Math.max(...current.cups.map(c=>c.r));
+  for(let r=0;r<=top;r++){
+    const layer=current.cups.filter(c=>c.r===r);
+    if(layer.length)layers.push("第 "+(r+1)+" 層："+layer.map(c=>"顏色 "+(c.color+1)+"、杯口朝"+(c.dir==="up"?"上":"下")).join("；"));
+  }
+  const label="第 "+round+" 題，共 "+current.cups.length+" 個杯子。由下往上："+layers.join("；");
+  stack.setAttribute("aria-label",label);
+  byId("round").textContent="第 "+round+" 題";
+  byId("count").textContent="共 "+current.cups.length+" 個杯子";
+  byId("announcement").textContent=label;
+}
+function nextQuestion(){
+  const value=byId("quantity").value;
+  const n=value==="random"?randInt(1,10):Number(value);
+  const requested=byId("pattern").value;
+  let generated,signature;
+  do{generated=makeChallenge(n,requested,current?.kind);signature=JSON.stringify(generated)}while(signature===previous);
+  current=generated;previous=signature;round++;render();
+}
+for(let n=1;n<=10;n++){
+  const opt=document.createElement("option");opt.value=String(n);opt.textContent=n+" 個";
+  byId("quantity-options").appendChild(opt);
+}
+for(let i=0;i<5;i++){
+  const label=document.createElement("label");
+  label.textContent="顏色 "+(i+1);
+  const input=document.createElement("input");
+  input.type="color";input.value=colors[i];input.id="color"+i;
+  input.addEventListener("input",()=>{colors[i]=input.value;render()});
+  label.appendChild(input);byId("colors").appendChild(label);
+}
+byId("resetColors").addEventListener("click",()=>{
+  colors.splice(0,5,...defaults);
+  colors.forEach((value,i)=>{byId("color"+i).value=value});
+  render();
+});
+byId("quantity").addEventListener("change",nextQuestion);
+byId("pattern").addEventListener("change",nextQuestion);
+if(typeof ResizeObserver!=="undefined")new ResizeObserver(positionCups).observe(byId("stack"));
+window.addEventListener("resize",positionCups);
+byId("next").addEventListener("click",nextQuestion);
+document.addEventListener("keydown",e=>{
+  if(e.code==="Space"&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.target.closest("button,input,select,summary,textarea,a")){e.preventDefault();nextQuestion()}
+});
+const fullscreenBtn=byId("fullscreen");
+if(!document.fullscreenEnabled){fullscreenBtn.hidden=true}
+fullscreenBtn.addEventListener("click",async()=>{
+  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
+  catch(e){fullscreenBtn.textContent="瀏覽器不支援全螢幕"}
+});
+document.addEventListener("fullscreenchange",()=>{fullscreenBtn.textContent=document.fullscreenElement?"退出全螢幕":"全螢幕"});
+nextQuestion();
+</script>
+</body>
+</html>
